@@ -97,8 +97,26 @@ the Ars Nova Projects shared drive (e.g. `H:\Shared drives\Ars Nova Projects\202
 `<Concert>-<source>-<WxH>.jpg`. Scratch copies under `C:\Users\jonra\Claud Projects\`
 are working files only. Jonathan's standing rule; never leave the only copy in scratch.
 
-Append `?utm_source=<outlet>&utm_medium=listing&utm_campaign=<concert-slug>` to the
-ticket URL wherever a query string survives, so the channel is measurable afterwards.
+### Every listing gets its own tracked link (MKT-139)
+
+Make one link per outlet with `ans_make_calendar_link(site, project_slug)` on the **LIVE**
+connector. It returns `https://arsnovasingers.org/go/<site>-<code>`, a 302 redirect to the
+concert's event page tagged `utm_source=<site>&utm_medium=calendar&utm_campaign=<project-slug>`.
+`<code>` is the initials of the project slug with "and" as n (sound-and-motion = snm).
+
+- Use that URL as the **event URL / ticket URL** in that outlet's listing. One link per outlet,
+  never one link on two outlets. For pooled sites (Yodel, CitySpark) use the pool name as the
+  site code, since one submission fans out to every calendar in the pool.
+- The tool is idempotent: calling it again returns the existing link, so re-running is safe.
+- WooCommerce order attribution records the tags, so `ans_sales_by_source(project, date range)`
+  reports orders, tickets and dollars per source per concert, new vs returning, plus click
+  counts for every /go/ link.
+- **Dairy caveat:** The Dairy sells the Feb 6 and Feb 7 Sound & Motion single tickets, so for
+  those nights the link click count is the measure, not site orders.
+- **Never put a staging link (`stg-` host) in a public listing.** Until Jonathan has said yes
+  to go-live on MKT-139 the tool and links exist on STAGING only. Before then, fall back to the
+  old tagging: append `?utm_source=<outlet>&utm_medium=listing&utm_campaign=<concert-slug>` to the
+  ticket URL wherever a query string survives, and write "none yet" in the tracked-link column.
 
 ## Step 3 — the city-matching rule
 
@@ -326,7 +344,7 @@ concert. Route it to the website branch; never try to "submit" it.
 
 For every outlet touched, append a row to the `Submission Log` tab: concert, performance
 date filed, outlet, status, date actioned, submitted by, live listing URL, confirmation
-reference, notes. Status values: `SUBMITTED`, `LIVE`, `REJECTED — <reason>`,
+reference, tracked /go/ link used ("none yet" before go-live), notes. Status values: `SUBMITTED`, `LIVE`, `REJECTED — <reason>`,
 `N/A — <reason>`.
 
 Also set column L on the `Calendars` tab to the latest state, so one glance at the master
@@ -386,5 +404,6 @@ Confirm a guessed address before using it. A bounce to an editor is a bad first 
   A "ten-string guitarist" line reached radio copy, three blog posts and a press release
   before anyone caught that the programme uses a six-string.
 - Post to Nextdoor from a personal profile — nonprofit page or not at all.
+- Reuse one tracked link across two outlets, or use a staging link in a public listing.
 - Frame the concert as a fundraiser or benefit in any description. Visit Boulder and
   Visit Denver both exclude fundraisers, and that wording hands them a reason to decline.
